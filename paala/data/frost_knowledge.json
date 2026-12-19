@@ -1,0 +1,99 @@
+{
+  "sources": {
+    "imd_dos_donts": {
+      "title": "Dos and Don'ts for cold wave / ground frost conditions in Agriculture",
+      "publisher": "India Meteorological Department",
+      "url": "https://mausam.imd.gov.in/mumbai/mcdata/eng_cwave.pdf",
+      "says": "Apply light and frequent irrigation / sprinkler irrigation in the evening hours. Do not disturb the soil; loose surface reduces the conduction of heat."
+    },
+    "imd_bulletin_2026": {
+      "title": "Agromet advisories for likely impact of Ground Frost, press release 17 December 2026 (Uttarakhand)",
+      "publisher": "India Meteorological Department",
+      "url": "https://mausam.imd.gov.in/Forecast/marquee_data/Press%20Release%2017-12-2026_1797500006.pdf",
+      "says": "Provide light irrigation to crops in the evening to retain warmth in the soil. Cover young plants overnight and remove the covers in the morning."
+    },
+    "raj_ajmer": {
+      "title": "Cold wave and frost advisory, Joint Director of Agriculture, Ajmer",
+      "publisher": "Rajasthan Agriculture Department, reported by ETV Bharat",
+      "url": "https://www.etvbharat.com/hi/state/rajasthan-agriculture-department-issues-advisory-to-protect-crops-from-cold-wave-and-frost-rjs26112706680",
+      "says": "Light irrigation when frost is likely. Soluble sulphur 0.2% (2 g per litre) for mustard, wheat, chickpea, potato and pea. Cover nurseries and small vegetable plots with sacking, polythene or straw."
+    },
+    "raj_bharatpur": {
+      "title": "When frost is most likely, Deputy Director of Horticulture, Bharatpur",
+      "publisher": "Rajasthan Agriculture Department, reported by Khas Khabar",
+      "url": "https://www.khaskhabar.com/local/rajasthan/bharatpur-news/news-risk-of-frost-and-cold-wave-agriculture-department-suggests-measures-to-protect-crops-news-hindi-1-783836-KKN.html",
+      "says": "Frost is more likely when the temperature falls below 4-5 C, the wind stops in the afternoon and the sky is clear."
+    },
+    "mp_dewas": {
+      "title": "Measures against frost and cold wave, Deputy Director of Agriculture, Dewas, 18 January 2023",
+      "publisher": "Madhya Pradesh Agriculture Department, reported by Krishak Jagat",
+      "url": "https://www.krishakjagat.org/news/crop-protection-measures-from-frost-and-cold-wave-2/",
+      "says": "Light irrigation raises field temperature by 0.5 to 2 C. Burn grass on the western bund around midnight so smoke covers the field."
+    },
+    "fao_frost": {
+      "title": "Frost Protection: fundamentals, practice and economics, volume 1",
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "url": "https://www.fao.org/4/y7223e/y7223e00.htm",
+      "says": "Radiation frost needs a clear sky and calm or very little wind. Wet dry soils, not deeply. On smoke: 'smoke does not help and it does pollute the environment, and should be avoided'."
+    },
+    "tribune_hisar": {
+      "title": "Dry cold, frost pose threat to mustard in Hisar region, January 2023",
+      "publisher": "The Tribune",
+      "url": "https://www.tribuneindia.com/news/haryana/dry-cold-frost-pose-threat-to-mustard-in-hisar-region-470181",
+      "says": "The mustard is at the flowering stage and the frost can damage the plants."
+    }
+  },
+  "measures": {
+    "irrigate": {
+      "label": "हल्की सिंचाई",
+      "hindi": "शाम को खेत में हल्की सिंचाई कर दीजिए।",
+      "english": "Give the field a light irrigation in the evening.",
+      "sources": ["imd_dos_donts", "imd_bulletin_2026", "raj_ajmer"]
+    },
+    "cover": {
+      "label": "पौधे ढकें",
+      "hindi": "छोटे पौधों को रात में टाट, पॉलीथिन या भूसे से ढक दीजिए। सुबह धूप निकलने पर हटा दीजिए।",
+      "english": "Cover young plants overnight with sacking, polythene or straw. Remove it after sunrise.",
+      "sources": ["imd_bulletin_2026", "raj_ajmer"]
+    },
+    "sulphur": {
+      "label": "गंधक का छिड़काव",
+      "hindi": "घुलनशील गंधक का छिड़काव भी कर सकते हैं। एक लीटर पानी में दो ग्राम मिलाइए।",
+      "english": "A soluble sulphur spray is also an option: 2 g per litre of water.",
+      "sources": ["raj_ajmer"]
+    },
+    "no_digging": {
+      "label": "गुड़ाई न करें",
+      "hindi": "अभी खेत की गुड़ाई मत कीजिए।",
+      "english": "Do not hoe or loosen the soil now.",
+      "sources": ["imd_dos_donts"]
+    },
+    "smoke": {
+      "label": "धुआँ",
+      "hindi": "कुछ राज्यों के कृषि विभाग आधी रात को मेड़ पर धुआँ करने को कहते हैं, पर एफ़ ए ओ के अनुसार धुएँ से फ़ायदा नहीं होता। सिंचाई पर ही भरोसा कीजिए।",
+      "english": "Some state departments advise smoke from the bund at midnight, but FAO says smoke does not help. Rely on irrigation.",
+      "sources": ["mp_dewas", "fao_frost"]
+    }
+  },
+  "crops": {
+    "mustard": {"hindi": "सरसों", "measures": ["irrigate", "sulphur", "no_digging"]},
+    "potato": {"hindi": "आलू", "stages": {"podding": "आलू बन रहे हैं"}, "measures": ["irrigate", "sulphur", "no_digging"]},
+    "chickpea": {"hindi": "चना", "measures": ["irrigate", "sulphur", "no_digging"]},
+    "pea": {"hindi": "मटर", "measures": ["irrigate", "sulphur", "no_digging"]},
+    "wheat": {"hindi": "गेहूँ", "measures": ["irrigate", "sulphur", "no_digging"]},
+    "tomato": {"hindi": "टमाटर", "measures": ["irrigate", "cover", "no_digging"]},
+    "vegetables": {"hindi": "सब्ज़ी", "measures": ["irrigate", "cover", "no_digging"]}
+  },
+  "stages": {
+    "seedling": "छोटे पौधे",
+    "vegetative": "बढ़ रही है",
+    "flowering": "फूल आ रहे हैं",
+    "podding": "फली या फल बन रहे हैं",
+    "mature": "पकने वाली है"
+  },
+  "left_out": [
+    "IMD also lists a 0.1% sulphuric acid spray. We leave it out on purpose: a mis-heard dose of acid given by voice could hurt someone.",
+    "The Dewas advisory also lists a 2% urea spray, while IMD says not to apply nutrients in cold weather. We leave it out because the two conflict."
+  ],
+  "helpline": {"name": "किसान कॉल सेंटर", "phone": "18001801551", "sources": ["raj_ajmer"]}
+}
