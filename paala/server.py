@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -90,8 +90,9 @@ def confirm(farmer: Farmer):
 
 
 @app.post("/api/alert")
-def alert(farmer: Farmer):
+def alert(farmer: Farmer, later: BackgroundTasks):
     confirmed(farmer.id)
+    later.add_task(agent.prime, "question")
     return agent.tonight(farmer.id, farmer.demo)
 
 

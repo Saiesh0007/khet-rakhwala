@@ -86,6 +86,11 @@ _PLACE_BEFORE = re.compile(
 _NOT_A_PLACE = {"खेत", "एकड़", "एकड़", "फूल", "khet", "acre", "हमारे", "मेरे", "mere", "hamare", "गाँव", "गांव", "gaon"}
 
 
+def town_hindi(english: str) -> str | None:
+    """Our own Hindi name for a town the geocoder only knows in Latin script."""
+    return next((h for h, e in TOWNS.items() if e.lower() == english.lower()), None)
+
+
 def place_phrase(text: str) -> str | None:
     """A place we do not know by name, taken from 'X ke paas' and similar."""
     match = re.search(r"(?:near)\s+([A-Za-z]+)", text, re.IGNORECASE) or _PLACE_BEFORE.search(text + " ")

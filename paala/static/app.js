@@ -1,9 +1,9 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const LEVELS = {
-  high: { headline: "पाला पड़ सकता है", short: "पाला" },
-  low: { headline: "पाले का थोड़ा खतरा", short: "थोड़ा खतरा" },
-  none: { headline: "पाले का खतरा नहीं", short: "ठीक" },
+  high: { headline: "पाले का खतरा", short: "पाला" },
+  low: { headline: "थोड़ा खतरा", short: "थोड़ा खतरा" },
+  none: { headline: "पाला नहीं", short: "ठीक" },
 };
 const CROPS = { mustard: "सरसों", potato: "आलू", chickpea: "चना", pea: "मटर", wheat: "गेहूँ", tomato: "टमाटर", vegetables: "सब्ज़ी" };
 const STAGES = { seedling: "छोटे पौधे", vegetative: "बढ़ रही है", flowering: "फूल आ रहे हैं", podding: "फली या फल बन रहे हैं", mature: "पकने वाली है" };
@@ -42,8 +42,9 @@ async function api(path, body) {
 
 function show(name) {
   screen = name;
+  document.body.dataset.screen = name;
   for (const s of SCREENS) $(s).hidden = s !== name;
-  $("talkbar").hidden = name === "form";
+  $("typed").hidden = $("mic").hidden = name === "form";
   if (name !== "alert") document.body.dataset.level = "idle";
   $("replay").hidden = !(name === "alert" && demo());
   scrollTo(0, 0);

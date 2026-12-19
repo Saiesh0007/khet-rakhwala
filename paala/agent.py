@@ -153,6 +153,9 @@ class Turn:
             if result is None:
                 turn.found["place_failed"] = True
                 return {"error": "place not found"}
+            if result["name"].isascii():
+                spoken = "" if not phrase or phrase.isascii() else phrase
+                result = {**result, "name": hindi.town_hindi(result["name"]) or spoken or result["name"]}
             turn.found["place"] = result
             return result
 
@@ -279,7 +282,7 @@ def finish_draft(farmer_id: str, found: dict, earlier: dict) -> dict:
 
 
 def onboard(farmer_id: str, text: str) -> dict:
-    turn = Turn(farmer_id, text, prompt=ONBOARD_PROMPT, tools=("geocode_place", "save_profile"))
+    turn = Turn(farmer_id, text, False, *TURNS["onboard"])
     # A confirmed profile being redone starts clean; an unfinished one is continued.
     earlier = {} if turn.profile.get("confirmed") else turn.profile
     turn.think()
@@ -349,7 +352,7 @@ def degrees(value: float) -> str:
 
 def answer(farmer_id: str, text: str, demo: bool) -> dict:
     """A follow-up question. The model picks the tool; the reply is spoken from the tool result."""
-    turn = Turn(farmer_id, text, demo, QUESTION_PROMPT, ("get_forecast", "assess_frost_risk", "crop_advice"))
+    turn = Turn(farmer_id, text, demo, *TURNS["question"])
     turn.think()
     asks_how = hindi.topic_in(text) or hindi.re.search(r"क्या कर|कैसे बचा|उपाय|kya kar|kaise bacha|upa+y", text, hindi.re.IGNORECASE)
     if asks_how and "advice" not in turn.found:
@@ -383,8 +386,25 @@ def answer(farmer_id: str, text: str, demo: bool) -> dict:
     return {"speech": " ".join(parts), "measures": measures, "trace": turn.trace}
 
 
+TURNS = {
+    "onboard": (ONBOARD_PROMPT, ("geocode_place", "save_profile")),
+    "question": (QUESTION_PROMPT, ("get_forecast", "assess_frost_risk", "crop_advice")),
+}
+
+
+def prime(kind: str) -> None:
+    """Have Ollama read one prompt and its tools ahead of time. It keeps the last prompt cached,
+    so the farmer's next sentence is answered without reading the instructions again."""
+    turn = Turn("", "नमस्ते", False, *TURNS[kind])
+    turn.agent.model.update_config(max_tokens=1)
+    try:
+        turn.agent(turn.text)
+    except Exception as exc:  # only a speed-up: a cut-off reply or a stopped Ollama must not matter
+        log.debug("prime %s: %s", kind, exc)
+
+
 def warm_up() -> None:
-    """Load the model and cache both prompts, so the first farmer does not wait for it."""
+    """Load the model and its first prompt, so the first farmer does not wait for them."""
     try:
         tags = httpx.get(f"{OLLAMA_HOST}/api/tags", timeout=5).json()["models"]
     except (httpx.HTTPError, KeyError, ValueError):
@@ -394,5 +414,5 @@ def warm_up() -> None:
         log.warning("Model %s is missing. Run: ollama pull %s", MODEL_ID, MODEL_ID)
         return
     started = time.monotonic()
-    httpx.post(f"{OLLAMA_HOST}/api/generate", json={"model": MODEL_ID, "keep_alive": "30m"}, timeout=180)
-    log.info("Model %s loaded in %.0f s", MODEL_ID, time.monotonic() - started)
+    prime("onboard")
+    log.info("Model %s ready in %.0f s", MODEL_ID, time.monotonic() - started)
