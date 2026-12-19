@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#20302b">
+<title>पाला अलर्ट</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-level="idle">
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="i-high" viewBox="0 0 48 48"><path d="M24 4v40M6.7 14l34.6 20M41.3 14 6.7 34M24 12l-5-5m5 5 5-5M24 36l-5 5m5-5 5 5M13.6 18l-6.8 1.8M13.6 18l-1.8-6.8M34.4 30l6.8-1.8M34.4 30l1.8 6.8M34.4 18l6.8 1.8M34.4 18l1.8-6.8M13.6 30l-6.8-1.8M13.6 30l-1.8 6.8"/></symbol>
+    <symbol id="i-low" viewBox="0 0 48 48"><path d="M24 6 45 42H3zM24 19v11M24 35.5v.5"/></symbol>
+    <symbol id="i-none" viewBox="0 0 48 48"><path d="m7 25 12 12L42 11"/></symbol>
+    <symbol id="i-water" viewBox="0 0 48 48"><path d="M24 5s14 15 14 25a14 14 0 0 1-28 0C10 20 24 5 24 5zM17 31a7 7 0 0 0 7 7"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 48 48"><path d="M24 5a7 7 0 0 0-7 7v12a7 7 0 0 0 14 0V12a7 7 0 0 0-7-7zM10 23a14 14 0 0 0 28 0M24 37v7"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 48 48"><path d="M6 18v12h8l11 9V9L14 18zM32 17a10 10 0 0 1 0 14M37 11a18 18 0 0 1 0 26"/></symbol>
+  </defs>
+</svg>
+
+<main id="app">
+
+  <section id="welcome" hidden>
+    <h1>पाला अलर्ट</h1>
+    <p class="lead">अपना गाँव, फसल और फसल की हालत बोलिए</p>
+    <p class="example">“मैं हिसार के पास हूँ, सरसों है, फूल आ रहे हैं”</p>
+    <button class="plain" id="open-form" type="button">छूकर भरें</button>
+  </section>
+
+  <form id="form" hidden>
+    <label for="place">गाँव या शहर</label>
+    <input id="place" name="place" autocomplete="off" required maxlength="60" placeholder="हिसार">
+    <fieldset><legend>फसल</legend><div class="choices" id="crops"></div></fieldset>
+    <fieldset><legend>फसल की हालत</legend><div class="choices" id="stages"></div></fieldset>
+    <button class="solid" type="submit">आगे</button>
+  </form>
+
+  <section id="confirm" hidden>
+    <h2>क्या यह सही है?</h2>
+    <dl id="summary"></dl>
+    <button class="solid" id="yes" type="button">हाँ, सही है</button>
+    <button class="plain" id="no" type="button">बदलें</button>
+  </section>
+
+  <section id="alert" hidden>
+    <button class="who" id="change" type="button"></button>
+    <div class="sign">
+      <p class="tonight">आज रात</p>
+      <svg class="mark" aria-hidden="true"><use id="mark" href="#i-none"/></svg>
+      <h1 id="headline"></h1>
+      <button class="hear" id="hear" type="button"><svg aria-hidden="true"><use href="#i-sound"/></svg>सुनिए</button>
+    </div>
+    <p class="action" id="action"><svg aria-hidden="true"><use href="#i-water"/></svg><span></span></p>
+    <ol class="nights" id="nights" aria-label="तीन रातें"></ol>
+    <button class="plain" id="open-sources" type="button">यह सलाह कहाँ से आई?</button>
+  </section>
+
+</main>
+
+<p id="replay" hidden>डेमो: जनवरी 2023 का असली पाला</p>
+<p id="said" role="status" aria-live="polite" hidden></p>
+
+<footer id="talkbar">
+  <button id="mic" type="button"><svg aria-hidden="true"><use href="#i-mic"/></svg><span id="mic-label">बोलिए</span></button>
+  <form id="typed">
+    <input id="text" aria-label="लिखकर पूछें" placeholder="या यहाँ लिखें" autocomplete="off" maxlength="300">
+    <button type="submit">भेजें</button>
+  </form>
+</footer>
+
+<dialog id="sources">
+  <h2>यह सलाह कहाँ से आई?</h2>
+  <div id="source-list"></div>
+  <h3>एजेंट ने क्या किया <span lang="en">(Strands Agents)</span></h3>
+  <ol id="trace" lang="en"></ol>
+  <label class="switch"><input type="checkbox" id="demo"> डेमो: असली पाले वाली रात दिखाएँ</label>
+  <button class="solid" id="close-sources" type="button">बंद करें</button>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
