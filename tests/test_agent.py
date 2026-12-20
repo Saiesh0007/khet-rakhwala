@@ -50,6 +50,14 @@ def test_spoken_words_correct_the_model(farmer):
     assert event(agent.Turn(ID, "Aloo ke liye kya karun?"), "crop_advice", crop="mustard")["crop"] == "potato"
 
 
+def test_general_question_gets_the_main_advice(farmer):
+    assert event(agent.Turn(ID, "आलू के लिए क्या करूँ?"), "crop_advice", crop="potato", topic="cover")["topic"] == "main"
+
+
+def test_an_unknown_crop_falls_back_to_the_farmers_own(farmer):
+    assert "crop" not in event(agent.Turn(ID, "धुआँ करने से फायदा होगा?"), "crop_advice", crop="main", topic="smoke")
+
+
 def test_guessed_profile_values_are_dropped():
     assert event(agent.Turn(ID, "मैं हिसार से हूँ"), "save_profile", crop="wheat", stage="mature") == {}
 
@@ -80,3 +88,10 @@ def test_every_measure_is_cited():
 def test_village_names_outside_the_table():
     assert hindi.romanise("भिवानी") == "bhiwani"
     assert hindi.place_phrase("मैं लोहारू के पास हूँ") == "लोहारू"
+
+
+def test_a_temperature_lookup_still_tells_the_farmer_the_frost_risk(farmer, monkeypatch):
+    # qwen2.5:3b often picks get_forecast for "will there be frost?"
+    monkeypatch.setattr(agent.Turn, "think", lambda turn: turn.call("get_forecast", night=1))
+    speech = agent.answer(ID, "कल रात पाला पड़ेगा क्या?", demo=True)["speech"]
+    assert "कल रात पाला पड़ सकता है" in speech and "3 डिग्री" in speech

@@ -4,7 +4,7 @@
 param([switch]$Demo)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-$model = if ($env:PAALA_MODEL) { $env:PAALA_MODEL } else { 'qwen2.5:3b' }
+$model = if ($env:PAALA_MODEL) { $env:PAALA_MODEL } else { 'gemma4:e2b' }
 $python = '.\.venv\Scripts\python.exe'
 
 if (-not (Test-Path $python)) {

@@ -24,7 +24,7 @@ from . import hindi, profiles, risk, weather
 
 log = logging.getLogger("paala")
 
-MODEL_ID = os.environ.get("PAALA_MODEL", "qwen2.5:3b")
+MODEL_ID = os.environ.get("PAALA_MODEL", "gemma4:e2b")
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST_URL", "http://127.0.0.1:11434")
 MODEL_TIMEOUT = float(os.environ.get("PAALA_MODEL_TIMEOUT", "60"))
 KNOWLEDGE = json.loads((Path(__file__).parent / "data" / "frost_knowledge.json").read_text(encoding="utf-8"))
@@ -83,6 +83,7 @@ class Turn:
         self.found: dict = {}
         self.trace: list[str] = []
         self._hourly: dict | None = None
+        self.on_tool_call = self._check_arguments  # eval/tool_choice.py swaps this to record raw choices
         available = {t.tool_name: t for t in self._tools()}
         self.agent = Agent(
             model=OllamaModel(
@@ -92,15 +93,19 @@ class Turn:
                 max_tokens=120,
                 keep_alive="30m",
                 options={"num_ctx": 4096},
+                additional_args={"think": False},
                 ollama_client_args={"timeout": MODEL_TIMEOUT},
             ),
             tools=[available[name] for name in tools] if tools else list(available.values()),
             system_prompt=prompt,
             callback_handler=None,
-            hooks=[self._check_arguments],
+            hooks=[self._before_tool],
         )
 
     # ---- hook -------------------------------------------------------------------------------
+
+    def _before_tool(self, event: BeforeToolCallEvent) -> None:
+        self.on_tool_call(event)
 
     def _check_arguments(self, event: BeforeToolCallEvent) -> None:
         """Words the farmer said outrank the model's reading of them."""
@@ -112,7 +117,7 @@ class Turn:
             "night": hindi.night_in(self.text),
             "crop": hindi.crop_in(self.text),
             "stage": hindi.stage_in(self.text),
-            "topic": hindi.topic_in(self.text),
+            "topic": hindi.topic_in(self.text) or "main",  # no measure named: give the main advice
             "place": hindi.town_in(self.text),
         }
         takes = {
@@ -122,6 +127,9 @@ class Turn:
             "assess_frost_risk": ("night", "crop"),
             "crop_advice": ("crop", "topic"),
         }.get(name, ())
+        # "main" or an invented crop would fail the tool; without one the farmer's own crop is used.
+        if name != "save_profile" and arguments.get("crop") not in (None, *risk.CROPS) and spoken["crop"] is None:
+            self.trace.append(f"check: dropped unknown crop {arguments.pop('crop')}")
         for key in takes:
             if spoken[key] is not None and arguments.get(key) != spoken[key]:
                 if key in arguments:
@@ -359,6 +367,9 @@ def answer(farmer_id: str, text: str, demo: bool) -> dict:
         turn.call("crop_advice", crop=hindi.crop_in(text), topic=hindi.topic_in(text) or "main")
     elif not turn.found and (hindi.night_in(text) is not None or hindi.re.search(r"पाला|पाले|ठंड|मौसम|pa+la|thand|mausam", text, hindi.re.IGNORECASE)):
         turn.call("assess_frost_risk", night=hindi.night_in(text) or 0, crop=hindi.crop_in(text))
+    # A temperature alone does not tell a farmer whether to act, so always add the frost risk.
+    if "forecast" in turn.found and "risk" not in turn.found:
+        turn.call("assess_frost_risk", night=turn.found["forecast"][0]["night"], crop=hindi.crop_in(text))
 
     parts: list[str] = []
     measures: list[dict] = []
@@ -370,9 +381,6 @@ def answer(farmer_id: str, text: str, demo: bool) -> dict:
                 "low": f"{when} पाले का थोड़ा खतरा है।",
                 "none": f"{when} पाले का खतरा नहीं दिख रहा।",
             }[night["level"]] + f" तापमान {degrees(night['min_air_c'])} तक जा सकता है।")
-        if not parts:
-            for night in turn.found.get("forecast", [])[:1]:
-                parts.append(f"{NIGHT_NAMES[night['night']]} तापमान {degrees(night['min_air_c'])} तक जा सकता है।")
     if advice := turn.found.get("advice"):
         measures = advice["measures"]
         if advice["topic"] == "main":
@@ -414,5 +422,7 @@ def warm_up() -> None:
         log.warning("Model %s is missing. Run: ollama pull %s", MODEL_ID, MODEL_ID)
         return
     started = time.monotonic()
+    # Loading from disk can outlast the normal reply timeout, so load first, then read the prompt.
+    httpx.post(f"{OLLAMA_HOST}/api/generate", json={"model": MODEL_ID, "keep_alive": "30m", "options": {"num_ctx": 4096}}, timeout=300)
     prime("onboard")
     log.info("Model %s ready in %.0f s", MODEL_ID, time.monotonic() - started)
