@@ -1,5 +1,7 @@
 # Demo video script (target 2:40, limit 3:00)
 
+A finished recording made by `docs/video/record.py` already follows this plan. Use this script only to record your own version.
+
 ## Before recording
 
 1. Plug in the laptop and close other programs. The model needs the CPU.
