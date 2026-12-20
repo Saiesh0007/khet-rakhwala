@@ -1,6 +1,8 @@
-# Paala Alert (पाला अलर्ट)
+# Khet Rakhwala (खेत रखवाला)
 
-A farmer says where the field is and what is growing. Paala Alert says, in Hindi, whether frost is likely tonight and what to do before dark.
+**The night guard for your field.** A *rakhwala* is the person who stays up to guard a crop.
+
+A farmer says where the field is and what is growing. Khet Rakhwala says, in Hindi, whether frost is likely tonight and what to do before dark.
 
 Built for WeMakeDevs x AWS Winter Hacks. The agent uses [Strands Agents](https://strandsagents.com), the open-source agent framework from AWS. Everything runs on one laptop with no account, API key or bill.
 
@@ -8,7 +10,7 @@ Built for WeMakeDevs x AWS Winter Hacks. The agent uses [Strands Agents](https:/
 
 Frost (*paala*) hits North India in December and January, when mustard, potato, chickpea and vegetables are flowering or filling. In January 2023 it damaged mustard across [Mahendragarh, Haryana](https://www.tribuneindia.com/news/haryana/frost-damages-90-mustard-in-mahendragarh-471990) and [potato and vegetable crops across five states](https://www.downtoearth.org.in/climate-change/frost-causes-heavy-damage-to-potato-vegetable-crops-in-north-india-87256).
 
-A light irrigation that evening helps, but only if the farmer knows in time. The bulletins we read cover a district or a whole state and are long documents. Paala Alert answers for one field, one crop and one growth stage, aloud.
+A light irrigation that evening helps, but only if the farmer knows in time. The bulletins we read cover a district or a whole state and are long documents. Khet Rakhwala answers for one field, one crop and one growth stage, aloud.
 
 ## What it does
 
@@ -16,7 +18,9 @@ A light irrigation that evening helps, but only if the farmer knows in time. The
 2. **Tonight's check.** One coloured sign (green, amber or red) with an icon, one action, and the same warning spoken.
 3. **Three nights** at a glance.
 4. **Follow-up questions** by voice: "आलू के लिए क्या करूँ?", "कल रात कैसा रहेगा?"
-5. **Sources.** Every measure links to the advisory it came from, next to a list of what the agent did.
+5. **Evening notification.** One tap, and the app checks that field every evening from 4 pm. It notifies only when there is a frost risk.
+6. **WhatsApp.** One tap passes the warning to neighbours. A warning from the demo replay is marked as a demo.
+7. **Sources.** Every measure links to the advisory it came from, next to a list of what the agent did.
 
 ## Run it (Windows, PowerShell)
 
@@ -48,7 +52,7 @@ Then open http://localhost:8000 (or http://localhost:8000/?demo=1).
 Checks:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest                    # no model or network needed
+.\.venv\Scripts\python.exe -m pytest                    # no model needed
 .\.venv\Scripts\python.exe check_places.py Hisar Sikar  # live forecast for real places
 .\.venv\Scripts\python.exe -m eval.tool_choice          # scores the model on farmer sentences
 ```
@@ -70,6 +74,8 @@ flowchart TB
     T --> R["assess_frost_risk: plain Python"]
     T --> C["crop_advice: cited JSON"]
     T --> P["save_profile: local JSON"]
+    S --> E["Evening check, 4 to 8 pm"] --> T
+    E --> N["Web Push notification"]
 ```
 
 **The model decides what the farmer wants. It does not decide what is true.** It reads the sentence and picks tools and arguments. Two things follow from using a small local model:
@@ -136,7 +142,8 @@ Three choices we made where the guidance is risky or disagrees:
 - This is a prototype. No farmer or agronomist has tested it yet.
 - The forecast describes an area, not a single field. Low-lying fields get colder than it says.
 - The risk limits have been compared with one cold spell at one place. They need checking against local frost records.
-- It does not send alerts by itself. The farmer opens the app. A nightly phone call or message is the next step.
+- Evening notifications need this server to be running and the phone to reach it. Real use needs hosting on a public HTTPS address.
+- We have seen a notification arrive in Edge on Windows. In a new Chrome profile it had not arrived after 45 seconds. Phones are untested.
 - It knows seven crop groups, and Hindi only.
 - Voice depends on the browser and internet. The Hindi voice differs between devices.
 - Some villages are missing from the place lookup. The app then asks for a nearby town.
@@ -150,11 +157,16 @@ paala/agent.py     Strands agent, tools, argument check, spoken replies
 paala/risk.py      frost rule
 paala/weather.py   Open-Meteo and the January 2023 replay
 paala/hindi.py     keyword check and place-name spelling
+paala/push.py      evening notifications
 paala/server.py    web server
 paala/data/        cited advice, town names, saved frost weather
 paala/static/      the app screen
 eval/              model scoring
-docs/              demo video script
+docs/              pitch, submission text, demo video script and recorder
 ```
+
+## AI tools used
+
+Claude Code helped write the code, documents and demo video. The narration, farmer and app voices in the video are computer-generated. Speech recognition and the agent replies are real.
 
 The bundled Mukta font is by Ek Type, under the SIL Open Font License.

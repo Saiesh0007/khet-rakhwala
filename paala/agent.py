@@ -133,7 +133,9 @@ class Turn:
         for key in takes:
             if spoken[key] is not None and arguments.get(key) != spoken[key]:
                 if key in arguments:
-                    self.trace.append(f"check: {key} {arguments[key]} -> {spoken[key]} (said by the farmer)")
+                    unnamed = key == "topic" and hindi.topic_in(self.text) is None
+                    reason = "no measure was named" if unnamed else "said by the farmer"
+                    self.trace.append(f"check: {key} {arguments[key]} -> {spoken[key]} ({reason})")
                 arguments[key] = spoken[key]
             # A crop or stage nobody mentioned is a guess, so drop it and ask instead.
             elif name == "save_profile" and spoken[key] is None and arguments.get(key):
@@ -325,8 +327,7 @@ def tonight(farmer_id: str, demo: bool) -> dict:
     nights = turn.found["risk"]
     measures = turn.found["advice"]["measures"]
     level = nights[0]["level"]
-    late = weather.now_ist().hour >= 19 or weather.now_ist().hour < 8
-    irrigate = "अभी हल्की सिंचाई कर दीजिए।" if late else "शाम को हल्की सिंचाई कर दीजिए।"
+    irrigate = f"{irrigation_time()} हल्की सिंचाई कर दीजिए।"
     action = {
         "high": irrigate,
         "low": f"मिट्टी सूखी है तो {irrigate}",
@@ -351,6 +352,12 @@ def tonight(farmer_id: str, demo: bool) -> dict:
         "measures": measures,
         "trace": turn.trace,
     }
+
+
+def irrigation_time() -> str:
+    """Once the evening has passed, the advice is to irrigate now."""
+    hour = weather.now_ist().hour
+    return "अभी" if hour >= 19 or hour < 8 else "शाम को"
 
 
 def degrees(value: float) -> str:
@@ -384,7 +391,7 @@ def answer(farmer_id: str, text: str, demo: bool) -> dict:
     if advice := turn.found.get("advice"):
         measures = advice["measures"]
         if advice["topic"] == "main":
-            parts.append(f"{crop_hindi(advice['crop'])} के लिए: " + " ".join(m["hindi"] for m in measures[:2]))
+            parts.append(f"{crop_hindi(advice['crop'])} के लिए: " + " ".join(m["hindi"].replace("शाम को", irrigation_time()) for m in measures[:2]))
         else:
             parts.append(measures[0]["hindi"])
     if not parts:

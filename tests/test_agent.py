@@ -95,3 +95,19 @@ def test_a_temperature_lookup_still_tells_the_farmer_the_frost_risk(farmer, monk
     monkeypatch.setattr(agent.Turn, "think", lambda turn: turn.call("get_forecast", night=1))
     speech = agent.answer(ID, "कल रात पाला पड़ेगा क्या?", demo=True)["speech"]
     assert "कल रात पाला पड़ सकता है" in speech and "3 डिग्री" in speech
+
+
+def test_spellings_that_speech_recognition_really_produces(farmer):
+    # Chrome wrote this for the recorded sentence "... सरसों है, फूल आ रहे हैं".
+    heard = "मैं हिसार के पास हूं 2 एकड़ सरसों है फुल आ रहे हैं"
+    assert (hindi.town_in(heard), hindi.crop_in(heard), hindi.stage_in(heard)) == ("Hisar", "mustard", "flowering")
+    assert hindi.town_in("मैं भीवानी के पास हूं") == "Bhiwani"
+    assert hindi.crop_in("गेहुं बोया है") == "wheat"
+
+
+@pytest.mark.parametrize("hour,word", [(15, "शाम को"), (21, "अभी"), (3, "अभी")])
+def test_irrigation_time_follows_the_clock(farmer, monkeypatch, hour, word):
+    from datetime import datetime
+    monkeypatch.setattr(weather, "now_ist", lambda: datetime(2026, 12, 20, hour))
+    assert word in agent.tonight(ID, demo=True)["action"]
+    assert word in agent.answer(ID, "आलू के लिए क्या करूँ?", demo=True)["speech"]

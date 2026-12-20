@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 TOWNS: dict[str, str] = json.loads((Path(__file__).parent / "data" / "places_hi.json").read_text(encoding="utf-8"))
@@ -43,9 +44,18 @@ NIGHT_WORDS = {
 }
 
 
+_LOOSE = str.maketrans({"ू": "ु", "ी": "ि", "ऊ": "उ", "ई": "इ", "ँ": "ं", "\u093c": None})
+
+
+def loose(text: str) -> str:
+    """Ignore the spelling differences speech recognition makes: फूल/फुल, गेहूँ/गेहूं, बढ़/बढ."""
+    return unicodedata.normalize("NFD", text).translate(_LOOSE)
+
+
 def _first(words: dict, text: str):
+    text = loose(text)
     for value, pattern in words.items():
-        if re.search(pattern, text, re.IGNORECASE):
+        if re.search(loose(pattern), text, re.IGNORECASE):
             return value
     return None
 
@@ -68,10 +78,10 @@ def night_in(text: str) -> int | None:
 
 def town_in(text: str) -> str | None:
     """A known town, in the English spelling the geocoder expects. Longest name wins."""
-    plain = text.replace("ज़", "ज").replace("फ़", "फ")
+    plain = loose(text)
     for hindi, english in sorted(TOWNS.items(), key=lambda kv: -len(kv[0])):
         # Devanagari vowel signs are not word characters to \b, so check neighbours directly.
-        if re.search(rf"(?<![\u0900-\u097f]){hindi}(?![\u0900-\u097f])", plain):
+        if re.search(rf"(?<![\u0900-\u097f]){loose(hindi)}(?![\u0900-\u097f])", plain):
             return english
         if re.search(rf"\b{re.escape(english)}\b", text, re.IGNORECASE):
             return english

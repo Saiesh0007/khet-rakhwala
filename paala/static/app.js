@@ -119,12 +119,23 @@ function listen() {
   recognition = new Recognition();
   recognition.lang = "hi-IN";
   recognition.interimResults = true;
+  // Keep listening through a breath, then stop after 1.8 s of silence. Android repeats
+  // earlier words in this mode, so it keeps the browser's own cut-off.
+  const patient = !/Android/i.test(navigator.userAgent);
+  recognition.continuous = patient;
+  let silence = 0;
+  const current = recognition;
   recognition.onresult = (event) => {
+    if (patient) {
+      clearTimeout(silence);
+      silence = setTimeout(() => current.stop(), 1800);
+    }
     heard = Array.from(event.results, (r) => r[0].transcript).join(" ");
     say(heard);
   };
   recognition.onerror = (event) => { failed = event.error; };
   recognition.onend = () => {
+    clearTimeout(silence);
     recognition = null;
     micState("idle");
     if (heard.trim()) return handle(heard);
