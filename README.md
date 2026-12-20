@@ -20,7 +20,7 @@ A light irrigation that evening helps, but only if the farmer knows in time. The
 
 ## Run it (Windows, PowerShell)
 
-You need [Python 3.10 or newer](https://www.python.org/downloads/), [Ollama](https://ollama.com/download) and Chrome.
+You need [Python 3.10 or newer](https://www.python.org/downloads/), [Ollama](https://ollama.com/download) and Microsoft Edge, which has free Hindi voices built in. Chrome also works if it has a Hindi voice on your device.
 
 ```powershell
 git clone <this repository>
@@ -28,11 +28,11 @@ cd <the folder>
 powershell -ExecutionPolicy Bypass -File .\start.ps1 -Demo
 ```
 
-The first run installs the packages and downloads the model. Wait for `Model ... ready`, then open the printed link in Chrome.
+The first run installs the packages and downloads the model. Wait for `Model ... ready`, then open the printed link in Edge.
 
 - `-Demo` replays a real frost. Leave it out for tonight's live forecast. You can also switch inside the app, at the bottom of "यह सलाह कहाँ से आई?".
-- Voice input uses Chrome's speech service, so it needs internet and microphone permission.
-- To try it on an Android phone over USB, with debugging on: run `adb reverse tcp:8000 tcp:8000` and open `http://localhost:8000` on the phone. Chrome only allows the microphone on `localhost` or HTTPS.
+- Voice uses the browser's speech service, so it needs internet and microphone permission.
+- To try it on an Android phone over USB, with debugging on: run `adb reverse tcp:8000 tcp:8000` and open `http://localhost:8000` on the phone. Browsers only allow the microphone on `localhost` or HTTPS.
 
 <details><summary>The same steps by hand</summary>
 
@@ -57,7 +57,7 @@ Checks:
 
 ```mermaid
 flowchart TB
-    F["Farmer: voice, tap or text"] <--> B["Chrome: Web Speech API, hi-IN"]
+    F["Farmer: voice, tap or text"] <--> B["Browser: Web Speech API, hi-IN"]
     B <--> S["FastAPI server"]
     S <--> A
     subgraph A["Strands Agents (open source, from AWS)"]
@@ -138,7 +138,7 @@ Three choices we made where the guidance is risky or disagrees:
 - The risk limits have been compared with one cold spell at one place. They need checking against local frost records.
 - It does not send alerts by itself. The farmer opens the app. A nightly phone call or message is the next step.
 - It knows seven crop groups, and Hindi only.
-- Voice depends on Chrome and internet. The Hindi voice differs between devices.
+- Voice depends on the browser and internet. The Hindi voice differs between devices.
 - Some villages are missing from the place lookup. The app then asks for a nearby town.
 - Profiles are kept unencrypted in `profiles.json` on this computer.
 - We did not include LocalStack. Its current image needs an account token, and this project uses no accounts.

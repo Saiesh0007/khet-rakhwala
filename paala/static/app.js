@@ -60,16 +60,36 @@ function say(text, problem = false) {
 function hindiVoice() {
   return speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase().startsWith("hi"));
 }
-function speak(text) {
+function voicesReady() {
+  // Online voices arrive a moment after the page loads.
+  if (hindiVoice()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      speechSynthesis.removeEventListener("voiceschanged", check);
+      resolve();
+    };
+    const check = () => { if (hindiVoice()) done(); };
+    const timer = setTimeout(done, 2500);
+    speechSynthesis.addEventListener("voiceschanged", check);
+  });
+}
+async function speak(text) {
   lastSpeech = text;
-  if (!("speechSynthesis" in window)) return;
+  if (!("speechSynthesis" in window)) return void ($("no-voice").hidden = false);
   speechSynthesis.cancel();
+  await voicesReady();
+  if (lastSpeech !== text || recognition) return; // something newer happened while waiting
+  const voice = hindiVoice();
+  // An English voice reading Hindi is worse than silence. An empty list (some phones) may still work.
+  const unusable = !voice && speechSynthesis.getVoices().length > 0;
+  $("no-voice").hidden = !unusable;
+  if (unusable) return;
   // One utterance per sentence: Chrome cuts off long ones.
   for (const part of text.match(/[^।!?]+[।!?]*/g) || []) {
     const u = new SpeechSynthesisUtterance(part.trim());
     u.lang = "hi-IN";
     u.rate = 0.9;
-    const voice = hindiVoice();
     if (voice) u.voice = voice;
     speechSynthesis.speak(u);
   }

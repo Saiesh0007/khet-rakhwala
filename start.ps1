@@ -50,7 +50,7 @@ if (Get-Command ollama -ErrorAction SilentlyContinue) {
 $port = if ($env:PORT) { $env:PORT } else { '8000' }
 $url = "http://localhost:$port/?demo=$([int][bool]$Demo)"
 Write-Host ''
-Write-Host "Open in Chrome:  $url" -ForegroundColor Green
+Write-Host "Open in Microsoft Edge:  $url" -ForegroundColor Green
 Write-Host 'Wait for "Model ... ready" below before you speak. Stop with Ctrl+C.'
 $env:PYTHONUTF8 = '1'
 & $python -m paala.server

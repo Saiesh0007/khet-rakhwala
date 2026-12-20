@@ -4,10 +4,10 @@
 
 1. Plug in the laptop and close other programs. The model needs the CPU.
 2. Run `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Demo` and wait for `Model ... ready`.
-3. Open the printed link in Chrome. Press F12, then Ctrl+Shift+M, and choose a 360 x 740 phone size.
+3. Open the printed link in **Microsoft Edge** (it has built-in Hindi voices; Chrome usually works too). Press F12, then Ctrl+Shift+M, and choose a 360 x 740 phone size.
 4. Allow the microphone. Say one test sentence and check that a Hindi voice answers.
 5. Clear the test farmer: in the F12 Console run `localStorage.removeItem('paala-id')` and reload.
-6. In OBS, capture the Chrome window plus **Desktop Audio** (the app's voice) and your **Mic**. Record 10 seconds and play it back.
+6. In OBS, capture the Edge window plus **Desktop Audio** (the app's voice) and your **Mic**. Record 10 seconds and play it back.
 7. Do one full practice run. The model's first reply in each phase is the slowest.
 
 Where the app is thinking, cut the wait in the edit and put "wait shortened" on screen. Do not hide it.
@@ -30,7 +30,7 @@ Where the app is thinking, cut the wait in the edit and put "wait shortened" on 
 ## If something goes wrong
 
 - **The mic hears nothing:** type the same sentence in the box under the button. It takes the same path.
-- **No Hindi voice:** Chrome's Hindi voice needs internet. Check the connection and reload.
+- **No Hindi voice:** switch to Edge. Its Hindi voices need internet, so check the connection and reload.
 - **Slow reply:** wait and cut. Do not press the button twice.
 
 ## Check before you publish

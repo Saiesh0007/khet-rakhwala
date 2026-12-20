@@ -86,6 +86,7 @@ fieldset { border: 0; margin: 0 0 22px; padding: 0; min-width: 0; }
 #said.problem { box-shadow: inset 6px 0 0 var(--high); }
 [data-screen=form] #talkbar:has(#said[hidden]) { display: none; }
 
+#no-voice { margin: 0 0 10px; font-size: 18px; }
 #talkbar { position: sticky; bottom: 0; padding: 12px 16px 14px; background: var(--night); color: var(--cream); }
 #mic { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 84px; border: 0; border-radius: 6px; background: var(--low); color: var(--ink); font-size: 34px; font-weight: 800; }
 #mic svg { width: 44px; height: 44px; }
