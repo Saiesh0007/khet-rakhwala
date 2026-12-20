@@ -256,8 +256,8 @@ class Turn:
         started = time.monotonic()
         try:
             self.agent(self.text)
-        except (httpx.HTTPError, ConnectionError, OSError) as exc:
-            log.warning("model unavailable: %s", exc)
+        except Exception as exc:  # stopped, missing or confused model: the farmer still gets an answer
+            log.warning("model unavailable: %s: %s", type(exc).__name__, exc)
             self.trace.append("model unavailable, used spoken keywords instead")
             return False
         self.trace.insert(0, f"{MODEL_ID} chose the tools in {time.monotonic() - started:.0f} s")
@@ -348,6 +348,11 @@ def tonight(farmer_id: str, demo: bool) -> dict:
         "profile": describe(turn.profile),
         "nights": nights,
         "action": action,
+        "action_short": {
+            "high": f"{irrigation_time()} हल्की सिंचाई करें",
+            "low": "मिट्टी सूखी हो तो सिंचाई करें",
+            "none": "आज कुछ नहीं करना है",
+        }[level],
         "speech": speech,
         "measures": measures,
         "trace": turn.trace,
@@ -395,7 +400,7 @@ def answer(farmer_id: str, text: str, demo: bool) -> dict:
         else:
             parts.append(measures[0]["hindi"])
     if not parts:
-        parts.append("मैं सिर्फ़ पाले के बारे में बता सकता हूँ। बाकी सवाल के लिए किसान कॉल सेंटर को फ़ोन कीजिए: 1800 180 1551।")
+        parts.append("यहाँ सिर्फ़ पाले की जानकारी मिलती है। बाकी सवाल के लिए किसान कॉल सेंटर को फ़ोन कीजिए: 1800 180 1551।")
     if not measures:
         measures = [measure_with_sources(k) for k in KNOWLEDGE["crops"][turn.profile["crop"]]["measures"]]
     return {"speech": " ".join(parts), "measures": measures, "trace": turn.trace}

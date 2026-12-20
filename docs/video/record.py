@@ -13,7 +13,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 WORK, PORT = Path(sys.argv[1]), sys.argv[2]
 HERE, U = Path(__file__).parent, f"http://127.0.0.1:{PORT}"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-NARRATOR, FARMER, APP = "en-IN-NeerjaNeural", "hi-IN-MadhurNeural", "hi-IN-SwaraNeural"
+NARRATOR, FARMER, APP = "en-IN-PrabhatNeural", "hi-IN-MadhurNeural", "hi-IN-SwaraNeural"
 frames = WORK / "frames"; frames.mkdir(parents=True, exist_ok=True)
 for old in frames.glob("*.jpg"): old.unlink()
 
@@ -38,29 +38,37 @@ if (window.webkitSpeechRecognition) {
 }
 """
 
+RATE = {APP: "-8%"}
 def clip(voice, text):
-    path = WORK / (hashlib.sha1((voice + text).encode()).hexdigest()[:12] + ".mp3")
+    path = WORK / (hashlib.sha1((voice + RATE.get(voice, "+0%") + text).encode() + b"trimmed").hexdigest()[:12] + ".mp3")
+    raw = path.with_suffix(".raw.mp3")
     for _ in range(4):
         if path.exists() and path.stat().st_size > 1000: break
-        rate = "-8%" if voice == APP else "+12%" if voice == NARRATOR else "+0%"
-        subprocess.run([sys.executable, "-m", "edge_tts", "--voice", voice, f"--rate={rate}", "--text", text, "--write-media", str(path)], capture_output=True)
+        rate = RATE.get(voice, "+0%")
+        subprocess.run([sys.executable, "-m", "edge_tts", "--voice", voice, f"--rate={rate}", "--text", text, "--write-media", str(raw)], capture_output=True)
+        # Trim the silence at both ends, so a line is heard exactly when its caption appears.
+        cut = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"{cut},areverse,{cut},areverse", str(path)], capture_output=True)
     else: raise RuntimeError("no speech for: " + text)
-    return path, float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]))
+    return path, clip_length(path)
+
+def clip_length(path):
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]))
 
 N = {
- "problem": "In January 2023, frost damaged mustard across Mahendragarh in Haryana. A light irrigation that evening can protect a crop, but only if the farmer knows in time.",
- "meet": "Meet Khet Rakhwala, the night guard for your field. One big button, in Hindi. The farmer just talks.",
- "red": "Red means frost tonight, with one line on what to do, and the next two nights below. Tonight is actually mild, so this replays real weather from the January 2023 cold spell.",
- "sources": "Every measure links to its source. And this is the Strands Agents trace for that question. The model chose the advice tool, a hook checked its choice, and the tool returned only published measures.",
- "bell": "With one tap, the app checks every evening and notifies the farmer only when there is a risk. Another tap warns the neighbours on WhatsApp.",
- "arch": "It is built on Strands Agents, the open source agent S D K from A W S, with a local Gemma model. The model understands the farmer and chooses tools. A hook checks each call against the farmer's own words. The frost risk itself is plain, tested Python.",
- "end": "No keys, no cloud bill, and a warning a farmer can act on the same evening. Khet Rakhwala. The night guard for your field.",
+ "problem": "In January 2023, frost damaged the mustard crop across Mahendragarh, in Haryana. A light irrigation that evening can protect a crop, but only if the farmer knows in time.",
+ "meet": "Meet Khet Rakhwala. It guards your field at night. There is one big button, in Hindi. The farmer just talks.",
+ "red": "Red means frost tonight. One line says what to do. Tonight is actually mild, so this is a replay of real weather from January 2023.",
+ "sources": "Every measure links to its source. And this is what Strands Agents did for that question. The model chose the advice tool, and a hook checked its choice.",
+ "bell": "Tap once, and the app checks your field every evening. It sends a notification only when there is a risk. Another button shares the warning with neighbours, on WhatsApp.",
+ "arch": "It is built on Strands Agents, the open source agent SDK from AWS, with a small model running on this laptop. The model understands the farmer, and chooses the tools. A hook checks each call. And plain, tested Python code decides when frost is likely.",
+ "end": "It needs no API keys. Just a warning the farmer can act on, the same evening. This is Khet Rakhwala, the night guard for your field.",
 }
 F = {"on": "मैं हिसार के पास हूँ, दो एकड़ सरसों है, फूल आ रहे हैं", "yes": "हाँ, सही है", "potato": "आलू के लिए क्या करूँ?"}
 for t in N.values(): clip(NARRATOR, t)
 for t in F.values(): clip(FARMER, t)
 
-audio, cuts, shots = [], [], []
+audio, cuts, shots, changes = [], [], [], []
 with sync_playwright() as p:
     proc = subprocess.Popen([CHROME, "--remote-debugging-port=9355", "--user-data-dir=" + tempfile.mkdtemp(), "--no-first-run", "--no-default-browser-check", "--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--window-size=1940,1160", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "about:blank"])
     try:
@@ -89,9 +97,9 @@ with sync_playwright() as p:
             if wait: pause(d + 0.25)
             return d
         def caption(who, hi="", en=""):
-            pg.evaluate("([w,h,e])=>{who.textContent=w;hi.textContent=h;en.textContent=e}", [who, hi, en])
+            changes.append(time.time()); pg.evaluate("([w,h,e])=>{who.textContent=w;hi.textContent=h;en.textContent=e}", [who, hi, en])
         def slide(name):
-            pg.evaluate("n=>document.querySelectorAll('.slide').forEach(s=>s.hidden=s.id!=='s-'+n)", name)
+            changes.append(time.time()); pg.evaluate("n=>document.querySelectorAll('.slide').forEach(s=>s.hidden=s.id!=='s-'+n)", name)
         def narrate(key): play(NARRATOR, N[key])
         def settle():
             """Wait for the app, cut the wait and state its real length."""
@@ -123,9 +131,9 @@ with sync_playwright() as p:
         caption("Strands Agents", "", "What the agent did for that question:")
         app.click("#open-sources"); pg.evaluate("t=>{trace2.hidden=false;trace2.textContent=t}", app.inner_text("#trace"))
         audio_start = play(NARRATOR, N["sources"], wait=False); pause(audio_start * 0.42)
-        app.evaluate("document.querySelector('#trace').scrollIntoView({behavior:'smooth',block:'center'})"); pause(audio_start * 0.58 + 0.3)
+        app.evaluate("document.querySelector('#sources h3').scrollIntoView({behavior:'smooth',block:'start'})"); pause(audio_start * 0.58 + 0.3)
         app.evaluate("document.querySelector('#sources').close()"); pg.evaluate("trace2.hidden=true")
-        app.evaluate("document.querySelector('#said').hidden=true;document.querySelector('.tools').scrollIntoView({block:'center'})")
+        app.click("#back")
         caption("Every evening", "रोज़ शाम खबर दें", "A phone notification when frost is likely. One more tap shares it on WhatsApp."); d = play(NARRATOR, N["bell"], wait=False)
         t0 = time.time(); pause(1.2); app.click("#bell"); pause(0.3)
         pause(max(0.2, d + 0.3 - (time.time() - t0))); t = time.time()
@@ -133,25 +141,39 @@ with sync_playwright() as p:
         if time.time() - t > 0.5:
             cuts.append((t, time.time())); pg.evaluate("wait.hidden=false;wait.textContent='Wait shortened (first-time notification setup)'")
         assert app.get_attribute("#bell", "aria-pressed") == "true", app.inner_text("#said")
-        app_says("All right. On any night with a frost risk, I will tell you in the evening.")
+        app_says("All right. If frost is possible on any night, you will be told that evening.")
         slide("arch"); pause(0.3); narrate("arch")
         slide("end"); pause(0.3); narrate("end"); pause(2.5)
         finish = time.time(); cdp.send("Page.stopScreencast"); pause(0.3)
     finally:
         subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
 
-# Map wall-clock time to video time with the waits removed.
-begin = shots[0][0]
+# Video time is wall-clock time with the waits removed. Every output frame is looked up by
+# time, so picture and sound share one clock and no rounding error builds up.
+FPS, begin = 30, shots[0][0]
 def at(t): return t - begin - sum(min(max(t - a, 0), b - a) for a, b in cuts)
-keep = [(at(t), n) for t, n in shots if t < finish and not any(a < t < b - 0.05 for a, b in cuts)]
-with open(frames / "list.txt", "w") as f:
-    for (t, n), (t2, _) in zip(keep, keep[1:] + [(at(finish), "")]): f.write(f"file {n}\nduration {max(t2 - t, 0.001):.4f}\n")
-    f.write(f"file {keep[-1][1]}\n")
-cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", str(frames / "list.txt")]
+def wall(v):
+    t = begin + v
+    for a, b in cuts:
+        if t >= a: t += b - a
+    return t
+seconds = at(finish)
+out = WORK / "khet-rakhwala-demo.mp4"
+cmd = ["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-"]
 for _, path in audio: cmd += ["-i", path]
 graph = "".join(f"[{i+1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={int(at(t)*1000)}:all=1[a{i}];" for i, (t, _) in enumerate(audio))
-graph += "".join(f"[a{i}]" for i in range(len(audio))) + f"amix=inputs={len(audio)}:normalize=0,loudnorm=I=-16:TP=-1.5[a]"
-out = WORK / "khet-rakhwala-demo.mp4"
-cmd += ["-filter_complex", graph, "-map", "0:v", "-map", "[a]", "-vf", "fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-c:a", "aac", "-b:a", "160k", "-t", f"{at(finish):.2f}", "-movflags", "+faststart", str(out)]
-subprocess.run(cmd, check=True)
-print(json.dumps({"video": str(out), "seconds": round(at(finish), 1), "frames": len(keep), "cuts": [round(b - a, 1) for a, b in cuts], "marks": [round(at(t), 1) for t, _ in audio]}))
+graph += "".join(f"[a{i}]" for i in range(len(audio))) + f"amix=inputs={len(audio)}:normalize=0,volume=1.6,alimiter=limit=0.89:level=0[a]"
+cmd += ["-filter_complex", graph, "-map", "0:v", "-map", "[a]", "-vf", "scale=1920:1080:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-t", f"{seconds:.2f}", "-movflags", "+faststart", str(out)]
+encoder = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+shown, name, data = 0, None, b""
+for i in range(int(seconds * FPS)):
+    t = wall(i / FPS)
+    while shown + 1 < len(shots) and shots[shown + 1][0] <= t: shown += 1
+    if shots[shown][1] != name: name = shots[shown][1]; data = (frames / name).read_bytes()
+    encoder.stdin.write(data)
+encoder.stdin.close()
+assert encoder.wait() == 0
+clips = [(round(at(t), 2), clip_length(path)) for t, path in audio]
+for (a, d), (b, _) in zip(clips, clips[1:]): assert a + d <= b + 0.05, f"voices overlap at {b}"
+(WORK / "marks.json").write_text(json.dumps({"audio": clips, "changes": [at(t) for t in changes]}))
+print(json.dumps({"video": str(out), "seconds": round(seconds, 1), "cuts": [round(b - a, 1) for a, b in cuts]}))

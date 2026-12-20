@@ -22,6 +22,9 @@
     <symbol id="i-sound" viewBox="0 0 48 48"><path d="M6 18v12h8l11 9V9L14 18zM32 17a10 10 0 0 1 0 14M37 11a18 18 0 0 1 0 26"/></symbol>
     <symbol id="i-bell" viewBox="0 0 48 48"><path d="M10 35c4-4 4-8 4-14a10 10 0 0 1 20 0c0 6 0 10 4 14zM20 41a4 4 0 0 0 8 0M24 11V6"/></symbol>
     <symbol id="i-share" viewBox="0 0 48 48"><path d="M6 42l3-9a18 18 0 1 1 7 6zM16 20h16M16 28h10"/></symbol>
+    <symbol id="i-book" viewBox="0 0 48 48"><path d="M24 12c-5-4-11-4-17-3v29c6-1 12-1 17 3 5-4 11-4 17-3V9c-6-1-12-1-17 3zM24 12v29"/></symbol>
+    <symbol id="i-back" viewBox="0 0 48 48"><path d="M20 10 6 24l14 14M6 24h36"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 48 48"><path d="M4 12h40v24H4zM12 20h.1M20 20h.1M28 20h.1M36 20h.1M14 29h20"/></symbol>
   </defs>
 </svg>
 
@@ -63,10 +66,11 @@
     <p class="action" id="action"><svg aria-hidden="true"><use href="#i-water"/></svg><span></span></p>
     <ol class="nights" id="nights" aria-label="तीन रातें"></ol>
     <div class="tools">
-      <button class="plain" id="bell" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-bell"/></svg><span>रोज़ शाम खबर दें</span></button>
-      <a class="plain" id="share" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-share"/></svg>WhatsApp पर भेजें</a>
+      <button class="plain" id="bell" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-bell"/></svg><span>रोज़ खबर दें</span></button>
+      <a class="plain" id="share" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-share"/></svg><span>WhatsApp करें</span></a>
+      <button class="plain" id="open-sources" type="button"><svg aria-hidden="true"><use href="#i-book"/></svg><span>सलाह कहाँ से?</span></button>
+      <button class="plain" id="back" type="button"><svg aria-hidden="true"><use href="#i-back"/></svg><span>वापस</span></button>
     </div>
-    <button class="plain" id="open-sources" type="button">यह सलाह कहाँ से आई?</button>
   </section>
 
 </main>
@@ -74,9 +78,12 @@
 <footer id="talkbar">
   <p id="no-voice" hidden>यहाँ हिंदी आवाज़ नहीं है। Microsoft Edge में खोलिए।</p>
   <p id="said" role="status" aria-live="polite" hidden></p>
-  <button id="mic" type="button"><svg aria-hidden="true"><use href="#i-mic"/></svg><span id="mic-label">बोलिए</span></button>
-  <form id="typed">
-    <input id="text" aria-label="लिखकर पूछें" placeholder="या यहाँ लिखें" autocomplete="off" maxlength="300">
+  <div class="talk">
+    <button id="mic" type="button"><svg aria-hidden="true"><use href="#i-mic"/></svg><span id="mic-label">बोलिए</span></button>
+    <button id="keys" type="button" aria-label="लिखकर पूछें" aria-expanded="false"><svg aria-hidden="true"><use href="#i-keys"/></svg></button>
+  </div>
+  <form id="typed" hidden>
+    <input id="text" aria-label="लिखकर पूछें" placeholder="यहाँ लिखें" autocomplete="off" maxlength="300">
     <button type="submit">भेजें</button>
   </form>
 </footer>

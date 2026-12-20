@@ -111,3 +111,12 @@ def test_irrigation_time_follows_the_clock(farmer, monkeypatch, hour, word):
     monkeypatch.setattr(weather, "now_ist", lambda: datetime(2026, 12, 20, hour))
     assert word in agent.tonight(ID, demo=True)["action"]
     assert word in agent.answer(ID, "आलू के लिए क्या करूँ?", demo=True)["speech"]
+
+
+def test_a_model_that_is_not_downloaded_does_not_break_the_reply(farmer, monkeypatch):
+    from ollama import ResponseError
+
+    def missing(*_args, **_kwargs):
+        raise ResponseError("model not found", 404)
+    monkeypatch.setattr(agent.Agent, "__call__", missing)
+    assert "आलू" in agent.answer(ID, "आलू के लिए क्या करूँ?", demo=True)["speech"]

@@ -44,13 +44,16 @@ function show(name) {
   screen = name;
   document.body.dataset.screen = name;
   for (const s of SCREENS) $(s).hidden = s !== name;
-  $("typed").hidden = $("mic").hidden = name === "form";
+  document.querySelector(".talk").hidden = name === "form";
+  if (name === "form") showKeys(false);
   if (name !== "alert") document.body.dataset.level = "idle";
   $("replay").hidden = !(name === "alert" && demo());
   scrollTo(0, 0);
 }
 
-function say(text, problem = false) {
+function say(text, problem = false, keep = "answer") {
+  if (text && screen === "alert") document.body.dataset.reply = keep;
+  else delete document.body.dataset.reply;
   $("said").textContent = text;
   $("said").classList.toggle("problem", problem);
   $("said").hidden = !text;
@@ -101,7 +104,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 
 function micState(state) {
-  const labels = { idle: "बोलिए", listening: "सुन रहा हूँ", busy: "रुकिए, देख रहा हूँ" };
+  const labels = { idle: "बोलिए", listening: "सुन रहा हूँ", busy: "रुकिए…" };
   $("mic").dataset.state = state;
   $("mic").disabled = state === "busy";
   $("mic-label").textContent = labels[state];
@@ -111,6 +114,7 @@ function listen() {
   if (recognition) return recognition.stop();
   if (!Recognition) {
     say("इस ब्राउज़र में आवाज़ नहीं चलती। नीचे लिखिए।", true);
+    showKeys(true);
     return $("text").focus();
   }
   if ("speechSynthesis" in window) speechSynthesis.cancel();
@@ -139,8 +143,8 @@ function listen() {
     recognition = null;
     micState("idle");
     if (heard.trim()) return handle(heard);
-    if (failed === "not-allowed" || failed === "service-not-allowed") say("माइक की अनुमति दीजिए, या नीचे लिखिए।", true);
-    else if (failed === "network") say("आवाज़ के लिए इंटरनेट चाहिए। नीचे लिखिए।", true);
+    if (failed === "not-allowed" || failed === "service-not-allowed") say("माइक की अनुमति दीजिए, या कीबोर्ड दबाकर लिखिए।", true);
+    else if (failed === "network") say("आवाज़ के लिए इंटरनेट चाहिए। कीबोर्ड दबाकर लिखिए।", true);
     else if (failed !== "aborted") say("कुछ सुनाई नहीं दिया। बटन दबाकर फिर बोलिए।", true);
   };
   say("");
@@ -180,7 +184,7 @@ function handle(text) {
 async function onboard(text) {
   const data = await api("onboard", { text });
   if (data.complete) showConfirm(data.profile);
-  say(data.speech);
+  say(data.complete ? "" : data.speech); // the confirm screen already shows the same words
   speak(data.speech);
 }
 
@@ -226,7 +230,7 @@ async function loadAlert() {
   $("headline").textContent = LEVELS[tonight.level].headline;
   $("change").textContent = `${data.profile.place} · ${data.profile.crop_hindi} · बदलें`;
   $("action").hidden = !data.action;
-  $("action").querySelector("span").textContent = data.action;
+  $("action").querySelector("span").textContent = data.action_short;
   $("nights").replaceChildren(...data.nights.map((n, i) => {
     const li = document.createElement("li");
     li.dataset.level = n.level;
@@ -263,7 +267,7 @@ function shareLink(data) {
 const canNotify = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 function showBell(on) {
   $("bell").setAttribute("aria-pressed", String(on));
-  $("bell").querySelector("span").textContent = on ? "रोज़ शाम खबर चालू" : "रोज़ शाम खबर दें";
+  $("bell").querySelector("span").textContent = on ? "खबर चालू है" : "रोज़ खबर दें";
 }
 async function currentSubscription() {
   const registration = await navigator.serviceWorker.getRegistration("/");
@@ -275,7 +279,7 @@ async function toggleBell() {
     await api("evening-alert", { subscription: null });
     await existing.unsubscribe();
     showBell(false);
-    return say("रोज़ शाम की खबर बंद कर दी।");
+    return say("रोज़ शाम की खबर बंद है।", false, "note");
   }
   if ((await Notification.requestPermission()) !== "granted") return say("ब्राउज़र में सूचना की अनुमति दीजिए।", true);
   await navigator.serviceWorker.register("/sw.js");
@@ -295,8 +299,8 @@ async function toggleBell() {
     throw error;
   }
   showBell(true);
-  const text = "ठीक है। जिस रात पाले का खतरा होगा, मैं शाम को खबर दूँगा।";
-  say(text);
+  const text = "ठीक है। जिस रात पाला पड़ सकता है, उस शाम आपको खबर मिलेगी।";
+  say(text, false, "note");
   speak(text);
 }
 
@@ -366,6 +370,15 @@ $("change").onclick = openForm;
 $("yes").onclick = confirmProfile;
 $("hear").onclick = () => speak(lastSpeech || alertData.speech);
 $("bell").onclick = () => run(toggleBell);
+$("back").onclick = () => say("");
+function showKeys(open) {
+  $("typed").hidden = !open;
+  $("keys").setAttribute("aria-expanded", String(open));
+}
+$("keys").onclick = () => {
+  showKeys($("typed").hidden);
+  if (!$("typed").hidden) $("text").focus();
+};
 $("mic").onclick = listen;
 $("typed").onsubmit = (event) => {
   event.preventDefault();

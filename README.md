@@ -6,6 +6,8 @@ A farmer says where the field is and what is growing. Khet Rakhwala says, in Hin
 
 Built for WeMakeDevs x AWS Winter Hacks. The agent uses [Strands Agents](https://strandsagents.com), the open-source agent framework from AWS. Everything runs on one laptop with no account, API key or bill.
 
+<img src="docs/screenshot.png" width="270" alt="Phone screen: frost risk tonight in red, one action, and the next three nights">
+
 ## The problem
 
 Frost (*paala*) hits North India in December and January, when mustard, potato, chickpea and vegetables are flowering or filling. In January 2023 it damaged mustard across [Mahendragarh, Haryana](https://www.tribuneindia.com/news/haryana/frost-damages-90-mustard-in-mahendragarh-471990) and [potato and vegetable crops across five states](https://www.downtoearth.org.in/climate-change/frost-causes-heavy-damage-to-potato-vegetable-crops-in-north-india-87256).
@@ -27,8 +29,8 @@ A light irrigation that evening helps, but only if the farmer knows in time. The
 You need [Python 3.10 or newer](https://www.python.org/downloads/), [Ollama](https://ollama.com/download) and Microsoft Edge, which has free Hindi voices built in. Chrome also works if it has a Hindi voice on your device.
 
 ```powershell
-git clone <this repository>
-cd <the folder>
+git clone https://github.com/Saiesh0007/khet-rakhwala
+cd khet-rakhwala
 powershell -ExecutionPolicy Bypass -File .\start.ps1 -Demo
 ```
 
