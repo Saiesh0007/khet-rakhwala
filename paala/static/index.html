@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#20302b">
-<title>पाला अलर्ट</title>
-<link rel="icon" href="data:,">
+<title>खेत रखवाला</title>
+<meta name="description" content="पाले की चेतावनी, आपके खेत के लिए">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body data-level="idle">
@@ -18,6 +20,8 @@
     <symbol id="i-water" viewBox="0 0 48 48"><path d="M24 5s14 15 14 25a14 14 0 0 1-28 0C10 20 24 5 24 5zM17 31a7 7 0 0 0 7 7"/></symbol>
     <symbol id="i-mic" viewBox="0 0 48 48"><path d="M24 5a7 7 0 0 0-7 7v12a7 7 0 0 0 14 0V12a7 7 0 0 0-7-7zM10 23a14 14 0 0 0 28 0M24 37v7"/></symbol>
     <symbol id="i-sound" viewBox="0 0 48 48"><path d="M6 18v12h8l11 9V9L14 18zM32 17a10 10 0 0 1 0 14M37 11a18 18 0 0 1 0 26"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 48 48"><path d="M10 35c4-4 4-8 4-14a10 10 0 0 1 20 0c0 6 0 10 4 14zM20 41a4 4 0 0 0 8 0M24 11V6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 48 48"><path d="M6 42l3-9a18 18 0 1 1 7 6zM16 20h16M16 28h10"/></symbol>
   </defs>
 </svg>
 
@@ -26,7 +30,8 @@
 <main id="app">
 
   <section id="welcome" hidden>
-    <h1>पाला अलर्ट</h1>
+    <h1>खेत रखवाला</h1>
+    <p>पाले से पहले खबर, आपके खेत की</p>
     <p class="lead">अपना गाँव, फसल और फसल की हालत बोलिए</p>
     <p class="example">“मैं हिसार के पास हूँ, सरसों है, फूल आ रहे हैं”</p>
     <button class="plain" id="open-form" type="button">छूकर भरें</button>
@@ -57,6 +62,10 @@
     </div>
     <p class="action" id="action"><svg aria-hidden="true"><use href="#i-water"/></svg><span></span></p>
     <ol class="nights" id="nights" aria-label="तीन रातें"></ol>
+    <div class="tools">
+      <button class="plain" id="bell" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-bell"/></svg><span>रोज़ शाम खबर दें</span></button>
+      <a class="plain" id="share" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-share"/></svg>WhatsApp पर भेजें</a>
+    </div>
     <button class="plain" id="open-sources" type="button">यह सलाह कहाँ से आई?</button>
   </section>
 

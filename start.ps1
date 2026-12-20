@@ -1,4 +1,4 @@
-# Paala Alert: sets up on the first run, then starts the app.
+# Khet Rakhwala: sets up on the first run, then starts the app.
 #   powershell -ExecutionPolicy Bypass -File .\start.ps1          tonight's real forecast
 #   powershell -ExecutionPolicy Bypass -File .\start.ps1 -Demo    replay of the January 2023 frost
 param([switch]$Demo)

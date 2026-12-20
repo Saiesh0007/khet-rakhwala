@@ -17,7 +17,7 @@ Where the app is thinking, cut the wait in the edit and put "wait shortened" on 
 | Time | On screen | Say or do |
 |---|---|---|
 | 0:00-0:14 | News headline: The Tribune, "Frost damages 90% mustard in Mahendragarh" (January 2023), with the link visible | "In January 2023, frost hit the mustard fields of Mahendragarh in Haryana. A light irrigation the evening before can protect a crop. But the farmer has to know that evening." |
-| 0:14-0:22 | App welcome screen | "This is Paala Alert. One button, in Hindi. The farmer just talks." |
+| 0:14-0:22 | App welcome screen | "This is Khet Rakhwala. One button, in Hindi. The farmer just talks." |
 | 0:22-0:48 | Tap **बोलिए** | Speak: **"मैं हिसार के पास हूँ, दो एकड़ सरसों है, फूल आ रहे हैं"**. The app reads back place, crop and stage. |
 | 0:48-0:55 | Confirm screen | Tap **बोलिए** and say **"हाँ, सही है"**. |
 | 0:55-1:18 | Red alert screen | Stay silent and let the app speak the warning. Then: "Tonight, frost risk. Light irrigation this evening. Two red nights, then safe." |
@@ -25,7 +25,7 @@ Where the app is thinking, cut the wait in the edit and put "wait shortened" on 
 | 1:26-1:46 | Tap **बोलिए** | Ask: **"आलू के लिए क्या करूँ?"** Let the answer play. |
 | 1:46-2:00 | Tap **यह सलाह कहाँ से आई?**, scroll to the tool list | "Every measure links to its source: the India Meteorological Department or a state agriculture department. And here is what the agent did." |
 | 2:00-2:25 | Architecture diagram from the README | "It runs on Strands Agents, the open-source agent framework from AWS, with a local model in Ollama. The model understands the farmer and picks the tools. Plain Python decides the risk. A Strands hook checks every choice against the farmer's own words, so the model cannot invent a temperature or a treatment." |
-| 2:25-2:40 | Back to the red alert | "No keys, no cloud bill, and a warning a farmer can hear and act on before dark. Paala Alert." |
+| 2:25-2:40 | Back to the red alert | "No keys, no cloud bill, and a warning a farmer can hear and act on before dark. Khet Rakhwala." |
 
 ## If something goes wrong
 

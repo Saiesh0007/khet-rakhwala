@@ -226,9 +226,67 @@ async function loadAlert() {
     li.append(day, icon(n.level), word);
     return li;
   }));
+  $("share").href = shareLink(data);
+  $("bell").hidden = !canNotify;
+  if (canNotify) currentSubscription().then((s) => showBell(Boolean(s)), () => showBell(false));
   showSources(data);
   say("");
   speak(data.speech);
+}
+
+function shareLink(data) {
+  const tonight = data.nights[0];
+  const lines = [
+    // A replayed frost must never reach a neighbour as a real warning.
+    demo() ? "*डेमो, असली चेतावनी नहीं*" : "",
+    `*आज रात: ${LEVELS[tonight.level].headline}*`,
+    `${data.profile.place}, ${data.profile.crop_hindi}, ${tonight.date.split("-").reverse().join("-")}`,
+    `कम से कम तापमान ${Math.round(tonight.min_air_c)}°C`,
+    data.action,
+    "खेत रखवाला",
+  ];
+  return "https://wa.me/?text=" + encodeURIComponent(lines.filter(Boolean).join("\n"));
+}
+
+/* evening notification */
+const canNotify = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+function showBell(on) {
+  $("bell").setAttribute("aria-pressed", String(on));
+  $("bell").querySelector("span").textContent = on ? "रोज़ शाम खबर चालू" : "रोज़ शाम खबर दें";
+}
+async function currentSubscription() {
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  return registration ? registration.pushManager.getSubscription() : null;
+}
+async function toggleBell() {
+  const existing = await currentSubscription();
+  if (existing) {
+    await api("evening-alert", { subscription: null });
+    await existing.unsubscribe();
+    showBell(false);
+    return say("रोज़ शाम की खबर बंद कर दी।");
+  }
+  if ((await Notification.requestPermission()) !== "granted") return say("ब्राउज़र में सूचना की अनुमति दीजिए।", true);
+  await navigator.serviceWorker.register("/sw.js");
+  const registration = await navigator.serviceWorker.ready;
+  const { key } = await (await fetch("/api/push-key")).json();
+  const bytes = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  let subscription;
+  try {
+    subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+  } catch {
+    return say("इस ब्राउज़र में सूचना चालू नहीं हुई।", true);
+  }
+  try {
+    await api("evening-alert", { subscription: subscription.toJSON() });
+  } catch (error) {
+    await subscription.unsubscribe();
+    throw error;
+  }
+  showBell(true);
+  const text = "ठीक है। जिस रात पाले का खतरा होगा, मैं शाम को खबर दूँगा।";
+  say(text);
+  speak(text);
 }
 
 async function ask(text) {
@@ -296,6 +354,7 @@ $("no").onclick = openForm;
 $("change").onclick = openForm;
 $("yes").onclick = confirmProfile;
 $("hear").onclick = () => speak(lastSpeech || alertData.speech);
+$("bell").onclick = () => run(toggleBell);
 $("mic").onclick = listen;
 $("typed").onsubmit = (event) => {
   event.preventDefault();

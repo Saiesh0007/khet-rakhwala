@@ -59,9 +59,9 @@ def stage_hindi(crop: str, stage: str) -> str:
 
 
 def describe(profile: dict) -> dict:
-    """The profile with the Hindi words the screen shows."""
+    """What the screen needs, in Hindi words. Push keys stay on the server."""
     return {
-        **profile,
+        **{k: v for k, v in profile.items() if k not in ("push", "last_round")},
         "crop_hindi": crop_hindi(profile["crop"]),
         "stage_hindi": stage_hindi(profile["crop"], profile["stage"]),
     }

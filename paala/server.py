@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agent, profiles
+from . import agent, profiles, push
 from .weather import WeatherError
 
 STATIC = Path(__file__).parent / "static"
@@ -23,10 +23,13 @@ STATIC = Path(__file__).parent / "static"
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     threading.Thread(target=agent.warm_up, daemon=True).start()
+    stop = threading.Event()
+    threading.Thread(target=push.watch, args=(stop,), daemon=True).start()
     yield
+    stop.set()
 
 
-app = FastAPI(title="Paala Alert", lifespan=lifespan)
+app = FastAPI(title="Khet Rakhwala", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -45,6 +48,20 @@ class Tapped(Farmer):
     stage: agent.Stage
 
 
+class PushKeys(BaseModel):
+    p256dh: str = Field(max_length=200)
+    auth: str = Field(max_length=100)
+
+
+class Subscription(BaseModel):
+    endpoint: str = Field(max_length=2000)
+    keys: PushKeys
+
+
+class Subscriber(Farmer):
+    subscription: Subscription | None
+
+
 @app.exception_handler(WeatherError)
 @app.exception_handler(ValueError)
 async def forecast_failed(_: Request, exc: Exception):
@@ -60,6 +77,34 @@ def confirmed(farmer_id: str) -> None:
 @app.get("/")
 def page():
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/sw.js")
+def service_worker():
+    # Served from the root so that it covers the whole app.
+    return FileResponse(STATIC / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api/push-key")
+def push_key():
+    return {"key": push.public_key()}
+
+
+@app.post("/api/evening-alert")
+def evening_alert(body: Subscriber):
+    """Turn the evening notification on, and send one now as proof. null turns it off."""
+    confirmed(body.id)
+    if body.subscription is None:
+        profiles.update(body.id, push=None)
+        return {"on": False}
+    subscription = body.subscription.model_dump()
+    if not push.allowed(subscription["endpoint"]):
+        raise HTTPException(400, "इस ब्राउज़र में सूचना नहीं चल सकती।")
+    _, title, text = push.alert_text(body.id, body.demo)
+    if not push.send(body.id, subscription, title, text):
+        raise HTTPException(502, "सूचना चालू नहीं हुई। फिर से कोशिश कीजिए।")
+    profiles.update(body.id, push=subscription)
+    return {"on": True}
 
 
 @app.post("/api/start")
