@@ -1,18 +1,29 @@
 # Khet Rakhwala (खेत रखवाला)
 
+[![Khet Rakhwala: frost warnings farmers can hear. Click to watch the demo video.](docs/images/banner.png)](https://youtu.be/9CXygy4I_Ck)
+
+**[Watch the demo (2 min 35 s)](https://youtu.be/9CXygy4I_Ck)** · [Run it](#run-it-windows-powershell) · [How it works](#how-it-works) · [Frost rule](#frost-risk) · [Sources](#sources) · [Limits](#limits)
+
 **The night guard for your field.** A *rakhwala* is the person who stays up to guard a crop.
 
 A farmer says where the field is and what is growing. Khet Rakhwala says, in Hindi, whether frost is likely tonight and what to do before dark.
 
 Built for WeMakeDevs x AWS Winter Hacks. The agent uses [Strands Agents](https://strandsagents.com), the open-source agent framework from AWS. Everything runs on one laptop with no account, API key or bill.
 
-<img src="docs/screenshot.png" width="270" alt="Phone screen: frost risk tonight in red, one action, and the next three nights">
-
 ## The problem
 
 Frost (*paala*) hits North India in December and January, when mustard, potato, chickpea and vegetables are flowering or filling. In January 2023 it damaged mustard across [Mahendragarh, Haryana](https://www.tribuneindia.com/news/haryana/frost-damages-90-mustard-in-mahendragarh-471990) and [potato and vegetable crops across five states](https://www.downtoearth.org.in/climate-change/frost-causes-heavy-damage-to-potato-vegetable-crops-in-north-india-87256).
 
 A light irrigation that evening helps, but only if the farmer knows in time. The bulletins we read cover a district or a whole state and are long documents. Khet Rakhwala answers for one field, one crop and one growth stage, aloud.
+
+## What it looks like
+
+| Tonight's warning | A follow-up question | Where the answer came from |
+|:---:|:---:|:---:|
+| <img src="docs/images/alert.png" width="260" alt="Red sign saying frost risk tonight, with one action, a light irrigation now, and the next three nights"> | <img src="docs/images/question.png" width="260" alt="Hindi answer about potato: a light irrigation now, with a sulphur spray as an option"> | <img src="docs/images/agent.png" width="260" alt="List of measures with links to their sources, and the steps the Strands agent took"> |
+| "Frost risk. Give a light irrigation now." | "What should I do for potato?" | Cited sources, and each step the Strands agent took |
+
+These screens are from demo mode, which replays real weather from Hisar in January 2023. The yellow strip always marks a replay.
 
 ## What it does
 
@@ -164,7 +175,7 @@ paala/server.py    web server
 paala/data/        cited advice, town names, saved frost weather
 paala/static/      the app screen
 eval/              model scoring
-docs/              pitch, submission text, demo video script and recorder
+docs/              images, pitch, submission text, demo video script and recorder
 ```
 
 ## AI tools used
